@@ -10,6 +10,18 @@ const { hydrate, epoch, erList } = await import("../src/lib/hosxp");
 const { operate, snapshot, operation } = await import("../src/lib/service");
 const { readState, changeState } = await import("../src/lib/store");
 const { csv, xlsx, word, powerpoint } = await import("../src/lib/export");
+test("Excel report with no closed cases exports zero KPI counts", async () => {
+  const { default: ExcelJS } = await import("exceljs");
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.load(new Uint8Array(await xlsx([], defaults)).buffer);
+  const kpi = workbook.getWorksheet("สรุป KPI")!;
+  assert.equal(kpi.rowCount, 5);
+  for (let row = 2; row <= 5; row++) {
+    for (let column = 3; column <= 5; column++) {
+      assert.equal(kpi.getCell(row, column).value, 0);
+    }
+  }
+});
 test("Thai dates and HOSxP timestamps do not depend on host timezone", () => {
   assert.equal(
     epoch("2026-11-09 00:00:00"),

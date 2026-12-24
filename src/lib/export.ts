@@ -86,7 +86,7 @@ export async function xlsx(cases: Case[], targets: State["targets"]) {
   const kpi = wb.addWorksheet("สรุป KPI");
   kpi.addRow(["ตัวชี้วัด", "เป้า (นาที)", "มีเวลาครบ", "ผ่านเป้า", "ร้อยละ"]);
   (["ekg", "needle", "dido", "lab"] as const).forEach((key, i) => {
-    const col = sh.columns.findIndex((c) => c.key === `${key} (นาที)`) + 1;
+    const col = (sh.columns || []).findIndex((c) => c.key === `${key} (นาที)`) + 1;
     const r = i + 2;
     if (!col) {
       kpi.addRow([key, targets[key], 0, 0, 0]);
