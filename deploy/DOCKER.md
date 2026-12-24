@@ -69,7 +69,7 @@ docker compose run --rm --no-deps --entrypoint sh stemi -c 'mkdir -p /app/data/p
 # ใช้ snapshot ที่ต้องการแทนไฟล์ตัวอย่างนี้
 docker compose cp ./backups/stemi-snapshot.sqlite stemi:/app/data/stemi.sqlite
 # docker compose cp อาจสร้างไฟล์เป็น root ให้คืนสิทธิ์ก่อนเริ่มแอป
-docker compose run --rm --no-deps --user root --entrypoint chown stemi node:node /app/data/stemi.sqlite
+docker compose run --rm --no-deps --user root --cap-add CHOWN --entrypoint chown stemi node:node /app/data/stemi.sqlite
 docker compose up -d
 ```
 
