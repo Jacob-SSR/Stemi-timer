@@ -2,6 +2,17 @@
 
 เขียนหน้า Timer, Dashboard, แบบฟอร์ม และ API ใหม่ด้วย **Next.js App Router + React + TypeScript strict** จาก `stemi-timer.zip` ที่ให้มา ไม่ต้องติดตั้ง PHP, XAMPP หรือ Apache เพื่อรันแอป
 
+## ติดตั้งบนเซิร์ฟเวอร์ด้วย Docker (พอร์ต 9300)
+
+```bash
+git clone https://github.com/Jacob-SSR/Stemi-timer.git
+cd Stemi-timer
+cp .env.example .env
+docker compose up -d --build
+```
+
+เปิด `http://<SERVER-IP>:9300` ค่าเริ่มต้นเป็นโหมดตัวอย่าง แก้ `.env` สำหรับ HOSxP/รหัสเข้าใช้งานก่อนใช้ข้อมูลจริง ข้อมูล SQLite เก็บถาวรใน Docker volume มี restart policy และ healthcheck อ่านวิธีตั้งค่า อัปเดต สำรอง และกู้คืนที่ [deploy/DOCKER.md](deploy/DOCKER.md)
+
 ## เริ่มทดลอง
 
 ต้องมี **Node.js 22.13 ขึ้นไป** แนะนำ Node.js 24 LTS

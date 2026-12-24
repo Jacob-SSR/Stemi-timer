@@ -1,0 +1,33 @@
+services:
+  stemi:
+    build:
+      context: .
+    image: stemi-timer:local
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${STEMI_BIND_IP:-0.0.0.0}:9300:9300"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: "9300"
+      TZ: Asia/Bangkok
+      STEMI_DATA_DIR: /app/data
+    volumes:
+      - stemi-data:/app/data
+      - stemi-backups:/app/backups
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  stemi-data:
+  stemi-backups:

@@ -1,0 +1,43 @@
+name: Docker deployment
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      STEMI_ACCESS_TOKEN: ci-demo-only-token
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - name: Build and start isolated demo on port 9300
+        run: |
+          cp .env.example .env
+          printf '\nSTEMI_ACCESS_TOKEN=%s\n' "$STEMI_ACCESS_TOKEN" >> .env
+          docker compose config --quiet
+          docker compose up -d --build --wait --wait-timeout 180
+      - run: node scripts/docker-smoke.mjs
+      - name: Verify persistence after container recreation
+        run: |
+          docker compose up -d --force-recreate --wait --wait-timeout 180
+          node scripts/docker-smoke.mjs verify
+      - name: Verify SQLite backup as non-root user
+        run: |
+          docker compose exec -T stemi node scripts/backup.ts /app/backups/smoke.sqlite
+          docker compose exec -T stemi node -e "const {DatabaseSync}=require('node:sqlite');const d=new DatabaseSync('/app/backups/smoke.sqlite',{readOnly:true});if(d.prepare('PRAGMA integrity_check').get().integrity_check!=='ok')process.exit(1);if(!d.prepare('SELECT payload FROM state').get().payload.includes('Docker smoke'))process.exit(1);d.close()"
+      - name: Container logs
+        if: failure()
+        run: docker compose logs --no-color --tail=150
+      - name: Clean up CI demo volumes
+        if: always()
+        run: docker compose down -v
